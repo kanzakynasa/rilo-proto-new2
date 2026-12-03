@@ -3638,6 +3638,11 @@ div.kpi-flat-card {
   opacity: 1;
 }
 
+/* === UTILITY HELPERS === */
+.mt-2 {
+  margin-top: var(--sp-2);
+}
+
 /* === REDUCED MOTION === */
 @media (prefers-reduced-motion: reduce) {
   .qr-laser-beam {
