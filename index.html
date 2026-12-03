@@ -2,804 +2,786 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#761a38" />
-  <meta name="description" content="RILO — Aplikasi Web Mobile Bank Sampah Terintegrasi Bintaro." />
-  <title>RILO Mobile — Bank Sampah Terintegrasi</title>
-  
-  <!-- Plus Jakarta Sans Font Family (Typography Uniform) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;850&display=swap" rel="stylesheet">
+  <meta name="referrer" content="origin-when-cross-origin" />
+  <meta name="description" content="RILO: Bank Sampah Digital Bintaro. Setor kemasan, kumpulkan poin, cairkan ke e-wallet dan voucher." />
+  <title>RILO Mobile | Bank Sampah Digital Bintaro</title>
 
-  <!-- Leaflet Map CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <!-- App Stylesheet -->
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=4.3" />
 </head>
 <body>
 
-  <!-- MOBILE SMARTPHONE VIEWPORT CONTAINER -->
-  <div class="mobile-shell">
+  <div class="mobile-shell" id="mobileShell">
 
-    <!-- ==================== 0. OVERLAY LOGIN & AUTENTIKASI (SEBELUM MASUK) ==================== -->
-    <div class="auth-overlay-screen" id="authOverlayScreen">
-      <div class="auth-brand-head">
-        <div class="auth-logo-badge">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.2a1.8 1.8 0 0 0 1.565-.89 1.82 1.82 0 0 0 .016-1.79L17 9.5"/><path d="m14 14 3-4.5-3-4.5"/><path d="M17 5H9.5a1.8 1.8 0 0 0-1.567.89 1.82 1.82 0 0 0-.015 1.79L10 11"/></svg>
+    <!-- ==================== 0. AUTH SCREEN ==================== -->
+    <section class="auth-screen" id="authOverlayScreen" aria-labelledby="authHeading">
+      <div class="auth-top-row">
+        <div class="brand-inline">
+          <span class="auth-logo-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.2a1.8 1.8 0 0 0 1.565-.89 1.82 1.82 0 0 0 .016-1.79L17 9.5"/><path d="m14 14 3-4.5-3-4.5"/><path d="M17 5H9.5a1.8 1.8 0 0 0-1.567.89 1.82 1.82 0 0 0-.015 1.79L10 11"/></svg>
+          </span>
+          <span class="brand-wordmark">RILO</span>
         </div>
-        <h2 data-i18n="loginTitle">Masuk ke RILO</h2>
-        <p data-i18n="loginSub">Kelola setoran sampahmu dan kumpulkan poin setiap hari.</p>
+        <div class="lang-switcher-pill" role="group" aria-label="Pilihan bahasa">
+          <button type="button" class="lang-btn active" data-lang="id">ID</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
       </div>
 
-      <!-- Tab Switcher: Masuk vs Daftar -->
-      <div class="auth-tabs-toggle">
-        <button class="btn-auth-tab active" id="tabAuthSignIn" data-i18n="tabSignIn">Masuk</button>
-        <button class="btn-auth-tab" id="tabAuthSignUp" data-i18n="tabSignUp">Daftar Akun</button>
+      <div class="auth-brand-head">
+        <h1 id="authHeading" data-i18n="loginTitle">Ubah sampah jadi poin bernilai</h1>
+        <p data-i18n="loginSub">Setor kemasan terpilah di Smart Drop Box Bintaro, lalu cairkan poin ke e-wallet atau voucher pilihanmu.</p>
       </div>
 
-      <!-- Tombol Google Sign In Resmi -->
+      <div class="auth-tabs-toggle" role="tablist" aria-label="Mode autentikasi">
+        <button type="button" role="tab" aria-selected="true" class="btn-auth-tab active" id="tabAuthSignIn" data-i18n="tabSignIn">Masuk</button>
+        <button type="button" role="tab" aria-selected="false" class="btn-auth-tab" id="tabAuthSignUp" data-i18n="tabSignUp">Buat Akun</button>
+      </div>
+
       <button class="btn-google-sign-in" id="btnGoogleSignInAction" type="button">
-        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
         <span data-i18n="btnGoogleLogin">Lanjutkan dengan Google</span>
       </button>
 
       <div class="auth-divider-line">
-        <span data-i18n="orText">atau masuk dengan email</span>
+        <span data-i18n="orText">atau pakai email</span>
       </div>
 
-      <!-- Form Email & Password -->
-      <form id="authCredentialsForm">
-        <div class="auth-form-group" id="authSignUpExtraFields" style="display:none;">
-          <label class="auth-form-label">Nama Lengkap</label>
-          <input type="text" id="authInputName" class="auth-input-field" placeholder="Contoh: Kaila Zanita" />
+      <form id="authCredentialsForm" novalidate>
+        <div class="auth-form-group" id="authSignUpExtraFields" hidden>
+          <label class="auth-form-label" for="authInputName" data-i18n="labelFullName">Nama Lengkap</label>
+          <input type="text" id="authInputName" class="field-input" placeholder="Kaila Zanita" autocomplete="name" />
         </div>
         <div class="auth-form-group">
-          <label class="auth-form-label" data-i18n="labelEmail">Alamat Email</label>
-          <input type="email" id="authInputEmail" class="auth-input-field" placeholder="kaila@example.com" value="kaila.zanita@example.com" required />
+          <label class="auth-form-label" for="authInputEmail" data-i18n="labelEmail">Email</label>
+          <input type="email" id="authInputEmail" class="field-input" placeholder="kaila.zanita@upj.ac.id" value="kaila.zanita@upj.ac.id" autocomplete="email" required />
         </div>
         <div class="auth-form-group">
-          <label class="auth-form-label" data-i18n="labelPassword">Kata Sandi</label>
-          <input type="password" id="authInputPassword" class="auth-input-field" placeholder="••••••••" value="password123" required />
+          <label class="auth-form-label" for="authInputPassword" data-i18n="labelPassword">Kata Sandi</label>
+          <input type="password" id="authInputPassword" class="field-input" placeholder="Masukkan kata sandi" value="rilo2026demo" autocomplete="current-password" required />
         </div>
-        <button type="submit" class="btn-submit-auth">
-          <span id="authSubmitBtnText" data-i18n="btnEmailLogin">Masuk dengan Email</span>
+        <button type="submit" class="btn-primary-full">
+          <span id="authSubmitBtnText" data-i18n="btnEmailLogin">Masuk Sekarang</span>
         </button>
       </form>
 
-      <!-- Akses Demo Cepat (Guest) -->
-      <button type="button" class="btn-guest-demo" id="btnGuestDemoAction" data-i18n="btnGuestDemo">
-        Coba Demo Langsung (Tanpa Password)
+      <button type="button" class="btn-secondary-full auth-demo-btn" id="btnGuestDemoAction" data-i18n="btnGuestDemo">
+        Masuk Cepat (Mode Demo)
       </button>
-    </div>
 
-    <!-- ==================== TOP BAR LOKASI & LANGUAGE SWITCHER ==================== -->
-    <div class="top-location-bar">
-      <div class="location-chip">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-        <span id="locationTagText">Bintaro, Tangerang Selatan</span>
+      <div class="auth-meta-footer">
+        <span>Bank Sampah Digital Bintaro</span>
+        <span>10 Drop Box Aktif</span>
       </div>
+    </section>
 
-      <!-- Language Switcher (ID | EN) -->
-      <div class="lang-switcher-pill">
-        <button class="lang-btn active" id="btnLangId" data-lang="id">ID</button>
-        <button class="lang-btn" id="btnLangEn" data-lang="en">EN</button>
-      </div>
-    </div>
+    <!-- ==================== MAIN APP WORKSPACE ==================== -->
+    <div class="app-workspace" id="appWorkspace" hidden>
 
-    <!-- ==================== TOP USER HEADER (AVATAR SQUIRCLE NON-LINGKARAN) ==================== -->
-    <header class="top-user-row">
-      <div class="user-info-cluster">
-        <!-- Profil Non-Lingkaran (Squircle Modern) -->
-        <div class="profile-avatar-squircle" data-go="profile" title="Profil Pengguna">
-          <span id="homeAvatarText">K</span>
+      <!-- TOP LOCATION & LANGUAGE BAR -->
+      <div class="top-location-bar">
+        <div class="location-chip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span id="locationTagText">Bintaro, Tangerang Selatan</span>
         </div>
-        <div>
-          <div class="user-greeting-pill">
-            <span class="user-greeting" id="homeGreetingName">Halo, Kaila!</span>
-            <span class="user-tier-badge-glow" id="userLevelPill">★ Pahlawan Hijau</span>
+
+        <div class="lang-switcher-pill" role="group" aria-label="Pilihan bahasa">
+          <button type="button" class="lang-btn active" id="btnLangId" data-lang="id">ID</button>
+          <button type="button" class="lang-btn" id="btnLangEn" data-lang="en">EN</button>
+        </div>
+      </div>
+
+      <!-- TOP USER HEADER -->
+      <header class="top-user-row">
+        <div class="user-info-cluster">
+          <button type="button" class="profile-avatar-squircle" data-go="profile" aria-label="Buka profil pengguna">
+            <span id="homeAvatarText">K</span>
+          </button>
+          <div class="user-header-copy">
+            <div class="user-title-row">
+              <h1 class="app-screen-title" id="appMainHeading">Beranda</h1>
+              <span class="user-tier-pill" id="userLevelPill">
+                <svg class="tier-star-svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                <span class="tier-label-text">Pahlawan Hijau</span>
+              </span>
+            </div>
+            <p class="user-subtext" id="homeUserSubtitle">Kaila Zanita · Bintaro</p>
           </div>
-          <div class="user-subtext" data-i18n="subGreeting">Yuk daur ulang sampahmu sekarang</div>
         </div>
-      </div>
-      <div class="header-action-icons">
-        <button class="btn-header-bell" data-go="rewards" title="Hadiah & Voucher">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <button type="button" class="btn-header-icon btn-with-corner-badge" id="btnHeaderNotifications" aria-label="Buka notifikasi">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="corner-count-badge corner-count-badge--light-ring tabular-num" id="headerNotifBadge">1</span>
         </button>
-      </div>
-    </header>
+      </header>
 
-    <!-- ==================== SCROLLABLE CONTENT VIEWPORT ==================== -->
-    <main class="main-scroll-view" id="mainScrollView">
+      <!-- SCROLLABLE VIEWPORT -->
+      <main class="main-scroll-view" id="mainScrollView">
 
-      <!-- ==================== 1. BERANDA (HOME VIEW) ==================== -->
-      <section class="view-panel active" id="panel-home">
-        
-        <!-- SIGNATURE RILO WINE POINT CARD (VISUAL TANTANGAN & TRACKING TARGET MENYATU) -->
-        <div class="wine-card">
-          <div class="wine-card-top">
-            <span class="wine-card-label">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg>
-              <span data-i18n="walletTitle">SALDO POIN RILO</span>
+        <!-- ==================== 1. BERANDA (HOME) ==================== -->
+        <section class="view-panel active" id="panel-home" aria-label="Beranda">
+
+          <!-- SIGNATURE RILO WINE POINT CARD -->
+          <div class="wine-card">
+            <div class="wine-card-bg-clip" aria-hidden="true"></div>
+            <div class="wine-card-top">
+              <span class="wine-card-label">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg>
+                <span data-i18n="walletTitle">Saldo Poin RILO</span>
+              </span>
+              <span class="wine-points-rupiah tabular-num" id="walletConversionRupiah">≈ Rp 12.400</span>
+            </div>
+            <div class="wine-points-row">
+              <span class="wine-points-num tabular-num" id="walletPointsBigVal">1.240</span>
+              <span class="wine-points-unit">pts</span>
+            </div>
+            <p class="wine-card-desc" data-i18n="walletDesc">Tukarkan poin ke e-wallet, rekening bank, atau voucher mitra favoritmu.</p>
+
+            <!-- Monthly Challenge Strip -->
+            <div class="wine-card-challenge-strip">
+              <div class="wcc-head">
+                <span class="wcc-title" data-i18n="challengeTitle">Misi 1.000 Botol Bintaro</span>
+                <span class="wcc-status-badge tabular-num" id="homeChallengePct">72%</span>
+              </div>
+              <div class="wcc-progress-labels">
+                <span data-i18n="challengeTargetLabel">Terkumpul bulan ini</span>
+                <strong class="tabular-num" id="homeChallengeCount">720 / 1.000 botol</strong>
+              </div>
+              <div class="wcc-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72" id="homeChallengeBarWrap">
+                <div class="wcc-progress-fill" id="homeChallengeBarFill" style="width: 72%;"></div>
+              </div>
+            </div>
+
+            <!-- Symmetrical Action Buttons + Floating Corner Badge on Voucher Saya -->
+            <div class="wine-card-actions">
+              <button type="button" class="btn-wine-primary" data-go="rewards">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
+                <span data-i18n="btnRedeemReward">Tukar Hadiah</span>
+              </button>
+              <button type="button" class="btn-wine-secondary btn-with-corner-badge" data-go="my-vouchers">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
+                <span data-i18n="btnMyVouchers">Voucher Saya</span>
+                <span class="corner-count-badge home-voucher-counter tabular-num">1</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- QUICK ACTIONS STRIP -->
+          <div class="quick-actions-grid" aria-label="Pintasan utama">
+            <button type="button" class="quick-action-tile" data-go="deposit">
+              <span class="qa-icon-well" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/></svg>
+              </span>
+              <span data-i18n="qaScanDeposit">Scan & Setor</span>
+            </button>
+            <button type="button" class="quick-action-tile" data-go="map-full">
+              <span class="qa-icon-well" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+              </span>
+              <span data-i18n="qaFindBox">Cari Drop Box</span>
+            </button>
+            <button type="button" class="quick-action-tile" data-go="impact">
+              <span class="qa-icon-well qa-icon-well--eco" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+              </span>
+              <span data-i18n="qaEcoImpact">Dampak Hijau</span>
+            </button>
+          </div>
+
+          <!-- MAP PREVIEW CARD (ISOLATED Z-INDEX STACKING CONTEXT) -->
+          <div class="surface-card map-preview-card">
+            <div class="map-card-head">
+              <h2 class="card-section-title" data-i18n="mapCardTitle">Drop Box Terdekat</h2>
+              <button type="button" class="link-text-btn" data-go="map-full" data-i18n="mapOverlayHint">Lihat 10 Titik</button>
+            </div>
+
+            <div class="map-canvas-container" id="homeDropMap">
+              <div class="map-loading-placeholder" id="homeMapLoadingState">Memuat peta Bintaro...</div>
+            </div>
+
+            <button type="button" class="map-nearest-info-btn" data-go="map-full">
+              <div class="mn-clean-left">
+                <strong id="nearestDropBoxName">Smart Drop Box Bintaro Xchange</strong>
+                <span id="nearestDropBoxSub">Bintaro Jaya Xchange Mall 1, Lt. LG · 150m</span>
+              </div>
+              <span class="status-pill-ready" id="nearestDropBoxStatus">Siap Terima</span>
+            </button>
+          </div>
+
+          <!-- NEWS CAROUSEL -->
+          <div class="section-block">
+            <div class="section-head-row">
+              <h2 class="section-heading" data-i18n="newsSectionTitle">Kabar & Aksi Hijau</h2>
+              <button type="button" class="link-text-btn" data-go="community-news" data-i18n="seeAll">Lihat Semua</button>
+            </div>
+
+            <div class="chip-scroll-row" id="homeNewsAppChips" role="tablist" aria-label="Kategori berita">
+              <button type="button" class="filter-chip active" data-news-cat="all" data-i18n="newsChipAll">Semua</button>
+              <button type="button" class="filter-chip" data-news-cat="Kampus" data-i18n="newsChipCampus">Kampus</button>
+              <button type="button" class="filter-chip" data-news-cat="Edukasi" data-i18n="newsChipEdu">Edukasi</button>
+              <button type="button" class="filter-chip" data-news-cat="Komunitas" data-i18n="newsChipComm">Komunitas</button>
+              <button type="button" class="filter-chip" data-news-cat="Inovasi" data-i18n="newsChipInno">Inovasi</button>
+            </div>
+
+            <div class="news-cards-carousel" id="homeNewsCardsCarousel"></div>
+          </div>
+
+          <!-- IMPACT KPI CARDS (AESTHETIC & ON-PALETTE) -->
+          <div class="section-block">
+            <div class="section-head-row">
+              <h2 class="section-heading" data-i18n="impactTitle">Kontribusi Hijaumu</h2>
+              <button type="button" class="link-text-btn" data-go="impact" data-i18n="seeDetail">Detail</button>
+            </div>
+
+            <div class="kpi-pair-grid">
+              <button type="button" class="kpi-flat-card kpi-flat-card--wine" data-go="impact">
+                <div class="kpi-head-row">
+                  <span class="kpi-label" data-i18n="impactMat">Sampah Terpilah</span>
+                  <span class="kpi-mini-badge" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                  </span>
+                </div>
+                <strong class="kpi-value kpi-value-wine tabular-num" id="homeImpactWeight">10,6 kg</strong>
+                <span class="kpi-context" data-i18n="impactMatSub">Terselamatkan dari TPA</span>
+              </button>
+              <button type="button" class="kpi-flat-card kpi-flat-card--eco" data-go="impact">
+                <div class="kpi-head-row">
+                  <span class="kpi-label" data-i18n="impactCo2">CO2 Dicegah</span>
+                  <span class="kpi-mini-badge kpi-mini-badge--eco" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                  </span>
+                </div>
+                <strong class="kpi-value kpi-value-eco tabular-num" id="homeImpactCo2">15,9 kg</strong>
+                <span class="kpi-context" data-i18n="impactCo2CardSub">Pengurangan emisi karbon</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- RECENT ACTIVITY -->
+          <div class="section-block">
+            <div class="section-head-row">
+              <h2 class="section-heading" data-i18n="recentTitle">Aktivitas Terbaru</h2>
+              <button type="button" class="link-text-btn" data-go="transactions" data-i18n="seeAll">Lihat Semua</button>
+            </div>
+            <div class="activity-list-container" id="homeRecentActivityContainer"></div>
+          </div>
+
+        </section>
+
+        <!-- ==================== 2. SCAN QR DROP BOX ==================== -->
+        <section class="view-panel" id="panel-scan-qr" aria-label="Scan QR Drop Box">
+          <div class="qr-container-box">
+            <div class="subview-header-bar">
+              <button type="button" class="btn-back-touch" data-go="home" aria-label="Kembali ke beranda">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <div class="subview-header-text">
+                <h2 class="subview-title" data-i18n="scanTitle">Scan QR Drop Box</h2>
+                <p class="subview-sub" data-i18n="scanSub">Pindai QR pada pintu Smart Drop Box, atau pilih titik di bawah</p>
+              </div>
+              <button type="button" class="btn-icon-touch" id="btnToggleScannerFlash" aria-label="Nyalakan lampu kilat" aria-pressed="false">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </button>
+            </div>
+
+            <div class="qr-viewport-frame" id="qrFigmaViewport">
+              <video id="qrCameraVideo" class="qr-camera-video" autoplay playsinline muted></video>
+              <canvas id="qrCameraCanvas" hidden></canvas>
+
+              <div class="qr-overlay-layer">
+                <div class="qr-scan-target-box">
+                  <div class="target-bracket tb-tl"></div>
+                  <div class="target-bracket tb-tr"></div>
+                  <div class="target-bracket tb-bl"></div>
+                  <div class="target-bracket tb-br"></div>
+                  <div class="qr-laser-beam"></div>
+                  <div class="qr-watermark-center" aria-hidden="true">
+                    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" opacity="0.32"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
+                  </div>
+                  <div class="qr-detected-check" id="qrDetectedCheck" hidden>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span id="qrDetectedCodeBadge">RILO-BX-01</span>
+                  </div>
+                </div>
+
+                <div class="qr-camera-controls-inline">
+                  <button type="button" class="qr-camera-retry-btn" id="btnRetryCameraScan" hidden>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                    <span data-i18n="scanStartCamera">Aktifkan Kamera</span>
+                  </button>
+                  <button type="button" class="qr-camera-retry-btn qr-camera-retry-btn--eco" id="btnRescanQrInline" hidden>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                    <span data-i18n="scanRescan">Scan Ulang</span>
+                  </button>
+                </div>
+
+                <div class="qr-instruction-pill">
+                  <span class="live-dot-indicator" id="qrStatusDot" aria-hidden="true"></span>
+                  <span id="qrStatusText" data-i18n="scanSearching">Mengaktifkan kamera...</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="qr-action-strip">
+              <button type="button" class="qr-tool-btn" id="btnScanFromImage">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                <span data-i18n="scanUploadImage">Scan dari Gambar</span>
+              </button>
+              <button type="button" class="qr-tool-btn qr-tool-btn--wine" id="btnOpenDemoQrList">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/></svg>
+                <span data-i18n="scanDemoQrList">Daftar QR Demo</span>
+              </button>
+              <input type="file" id="qrImageFileInput" accept="image/*" hidden />
+            </div>
+
+            <div class="detected-hub-panel" id="qrDetectedHubCard"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. DEPOSIT INPUT ==================== -->
+        <section class="view-panel panel-deposit-space" id="panel-deposit-input" aria-label="Input setoran">
+          <div class="subview-header-bar">
+            <button type="button" class="btn-back-touch" data-go="scan-qr" aria-label="Kembali ke scan QR">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div class="subview-header-text">
+              <h2 class="subview-title" data-i18n="depositInputTitle">Pilih Kemasan</h2>
+              <p class="subview-sub" data-i18n="depositInputSub">Hitung satuan atau timbang kiloan untuk melihat estimasi poin</p>
+            </div>
+          </div>
+
+          <div class="connected-hub-badge">
+            <div class="chb-left-icon">
+              <span class="chb-dot-indicator" aria-hidden="true"></span>
+              <div class="chb-text">
+                <strong id="activeHubTitle">Smart Drop Box Bintaro Xchange</strong>
+                <span id="activeHubSubtitle">Bintaro Jaya Xchange Mall 1, Lt. LG · Kapasitas Tersedia 65%</span>
+              </div>
+            </div>
+            <button type="button" class="btn-change-station" id="btnOpenStationPicker">
+              <span data-i18n="btnChangeStation">Ganti Titik</span>
+            </button>
+          </div>
+
+          <div class="segmented-pills-wrap" role="tablist" aria-label="Mode setoran">
+            <button type="button" role="tab" aria-selected="true" class="seg-pill-btn active" id="pillModePiece" data-i18n="tabPiece">Per Satuan</button>
+            <button type="button" role="tab" aria-selected="false" class="seg-pill-btn" id="pillModeKg" data-i18n="tabKg">Per Kilo (Kg)</button>
+          </div>
+
+          <div class="chip-scroll-row" id="depositPieceCategoryChips" role="tablist" aria-label="Kategori kemasan">
+            <button type="button" class="filter-chip active" data-dep-cat="all" data-i18n="depCatAll">Semua</button>
+            <button type="button" class="filter-chip" data-dep-cat="Botol Plastik PET" data-i18n="depCatPet">Botol PET</button>
+            <button type="button" class="filter-chip" data-dep-cat="Kaleng Minuman" data-i18n="depCatCan">Kaleng</button>
+            <button type="button" class="filter-chip" data-dep-cat="Tutup Botol" data-i18n="depCatCap">Tutup Botol</button>
+            <button type="button" class="filter-chip" data-dep-cat="Botol Kaca" data-i18n="depCatGlass">Botol Kaca</button>
+            <button type="button" class="filter-chip" data-dep-cat="Kemasan Karton Minuman" data-i18n="depCatCarton">Karton</button>
+          </div>
+
+          <div id="panelPieceItems"></div>
+          <div id="panelKgItems" hidden></div>
+
+          <div class="bottom-deposit-checkout" id="depositCheckoutBar">
+            <div class="bdc-labels">
+              <span id="checkoutTotalSummaryDisplay">0 item dipilih</span>
+              <strong class="tabular-num" id="checkoutTotalPointsDisplay">+0 pts</strong>
+            </div>
+            <button type="button" class="btn-confirm-deposit-cta" id="btnConfirmDepositAction" disabled data-i18n="btnConfirmDeposit">
+              Setor Sekarang
+            </button>
+          </div>
+        </section>
+
+        <!-- ==================== 4. TRANSACTIONS HISTORY ==================== -->
+        <section class="view-panel" id="panel-transactions" aria-label="Riwayat setoran">
+          <div class="panel-intro-row">
+            <div>
+              <h2 class="subview-title" data-i18n="historyTitle">Riwayat Setoran</h2>
+              <p class="subview-sub" data-i18n="historySub">Semua setoran dan perolehan poinmu yang sudah terverifikasi</p>
+            </div>
+            <span class="tx-total-badge tabular-num" id="txHistoryCountBadge">5 setoran</span>
+          </div>
+
+          <div class="chip-scroll-row" id="txStatusFilterBar" role="tablist" aria-label="Filter status transaksi">
+            <button type="button" class="filter-chip active" data-tx-filter="all" data-i18n="txFilterAll">Semua</button>
+            <button type="button" class="filter-chip" data-tx-filter="Selesai" data-i18n="txFilterDone">Selesai</button>
+            <button type="button" class="filter-chip" data-tx-filter="Proses" data-i18n="txFilterPending">Diproses</button>
+          </div>
+
+          <div class="tx-summary-strip">
+            <div class="tss-item">
+              <span data-i18n="txTotalPointsLabel">Total Poin Diraih</span>
+              <strong class="tabular-num" id="txTotalEarnedPointsDisplay">+1.740 pts</strong>
+            </div>
+            <div class="tss-divider" aria-hidden="true"></div>
+            <div class="tss-item">
+              <span data-i18n="txTotalWeightLabel">Total Sampah Terpilah</span>
+              <strong class="tabular-num" id="txTotalWeightSumDisplay">10,6 kg</strong>
+            </div>
+          </div>
+
+          <div class="activity-list-container" id="transactionsFullListContainer"></div>
+        </section>
+
+        <!-- ==================== 5. REWARDS & BALANCE POINTS (DISTINCT HERO CARD) ==================== -->
+        <section class="view-panel" id="panel-rewards" aria-label="Hadiah dan pencairan">
+          <div class="balance-points-hero-card">
+            <div class="wine-card-bg-clip" aria-hidden="true"></div>
+            <div class="bphc-top">
+              <span class="bphc-tag" data-i18n="balancePointsTitle">Balance Points</span>
+              <span class="bphc-level" id="rewardsLevelPill">
+                <svg class="tier-star-svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                <span class="tier-label-text">Pahlawan Hijau</span>
+              </span>
+            </div>
+            <div class="bphc-val-row">
+              <span class="bphc-points-val tabular-num" id="rewardsPointsBalanceDisplay">1.240</span>
+              <span class="bphc-points-unit">pts</span>
+            </div>
+            <div class="bphc-rupiah-est tabular-num" id="rewardsRupiahEst">≈ Rp 12.400</div>
+            <p class="bphc-desc" data-i18n="balancePointsSub">Cairkan poin ke dompet digital, transfer bank, atau tukar voucher belanja.</p>
+
+            <div class="bphc-action-buttons">
+              <button type="button" class="btn-bphc-action btn-bphc-payout" id="btnOpenEwalletModal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                <span data-i18n="btnCashoutAction">Tarik Saldo</span>
+              </button>
+              <button type="button" class="btn-bphc-action btn-bphc-bank" id="btnOpenBankModal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="9" x2="9" y1="22" y2="12"/><line x1="15" x2="15" y1="12" y2="22"/><line x1="3" x2="21" y1="9" y2="9"/></svg>
+                <span data-i18n="btnBankTransfer">Transfer Bank</span>
+              </button>
+              <button type="button" class="btn-bphc-action btn-bphc-voucher btn-with-corner-badge" data-go="my-vouchers">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
+                <span data-i18n="btnMyVouchers">Voucher Saya</span>
+                <span class="corner-count-badge corner-count-badge--deep-ring tabular-num" id="myVouchersCounterBadge">1</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="section-head-row">
+            <h2 class="section-heading" data-i18n="voucherSectionTitle">Katalog Voucher Mitra</h2>
+            <button type="button" class="link-text-btn" data-go="my-vouchers" data-i18n="btnMyVouchers">Voucher Saya</button>
+          </div>
+
+          <div class="chip-scroll-row" id="exchangeFilterBar" role="tablist" aria-label="Filter kategori voucher">
+            <button type="button" class="filter-chip active" data-filter="all" data-i18n="tabAll">Semua</button>
+            <button type="button" class="filter-chip" data-filter="Kuliner" data-i18n="tabFood">Kuliner</button>
+            <button type="button" class="filter-chip" data-filter="Belanja" data-i18n="tabShopping">Belanja</button>
+            <button type="button" class="filter-chip" data-filter="Merchandise" data-i18n="tabMerch">Merchandise</button>
+            <button type="button" class="filter-chip" data-filter="Donasi" data-i18n="tabDonate">Donasi</button>
+          </div>
+
+          <div class="exchange-cards-grid" id="rewardsCardsContainer"></div>
+        </section>
+
+        <!-- ==================== 6. MY VOUCHERS ==================== -->
+        <section class="view-panel" id="panel-my-vouchers" aria-label="Voucher saya">
+          <div class="subview-header-bar">
+            <button type="button" class="btn-back-touch" data-go="rewards" aria-label="Kembali ke hadiah">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div class="subview-header-text">
+              <h2 class="subview-title" data-i18n="myVouchersTitle">Voucher & Riwayat Pencairan</h2>
+              <p class="subview-sub" data-i18n="myVouchersSub">Tunjukkan kode voucher di kasir mitra, atau cek bukti transfer saldomu</p>
+            </div>
+          </div>
+          <div id="myVouchersListContainer"></div>
+        </section>
+
+        <!-- ==================== 7. FULL MAP ==================== -->
+        <section class="view-panel" id="panel-map-full" aria-label="Peta lengkap Drop Box">
+          <div class="subview-header-bar">
+            <button type="button" class="btn-back-touch" data-go="home" aria-label="Kembali ke beranda">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div class="subview-header-text">
+              <h2 class="subview-title" data-i18n="fullMapTitle">Peta Drop Box Bintaro</h2>
+              <p class="subview-sub" data-i18n="fullMapSub">Temukan 10 titik Smart Drop Box dan mitra hub terdekat</p>
+            </div>
+          </div>
+
+          <div class="map-search-bar-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" class="muted-icon" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <label for="inputSearchDropMap" class="sr-only">Cari titik drop box</label>
+            <input type="search" id="inputSearchDropMap" class="map-search-input" placeholder="Cari mall, stasiun, atau sektor di Bintaro" />
+          </div>
+
+          <div class="full-map-card-canvas" id="fullDropMapContainer">
+            <div class="map-loading-placeholder" id="fullMapLoadingState">Memuat peta lengkap...</div>
+          </div>
+
+          <div class="section-head-row section-head-spaced">
+            <h3 class="section-heading" data-i18n="fullMapListTitle">Daftar Lokasi</h3>
+            <span class="meta-count-text tabular-num" id="fullMapCountText">10 titik siap terima</span>
+          </div>
+          <div class="activity-list-container" id="fullMapListLocations"></div>
+        </section>
+
+        <!-- ==================== 8. MORE / ACCOUNT HUB ==================== -->
+        <section class="view-panel" id="panel-more" aria-label="Lainnya">
+          <button type="button" class="clean-item-card profile-summary-row" data-go="profile">
+            <div class="cic-left">
+              <div class="profile-avatar-static" aria-hidden="true">
+                <span id="moreAvatarText">K</span>
+              </div>
+              <div class="cic-text">
+                <strong id="profileDisplayNameText">Kaila Zanita</strong>
+                <span id="profileDisplayEmailText">kaila.zanita@upj.ac.id</span>
+              </div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" class="muted-icon" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+
+          <h2 class="section-heading section-head-spaced" data-i18n="accountSectionTitle">Akun & Bantuan</h2>
+          <div class="activity-list-container">
+            <button type="button" class="clean-item-card" data-go="profile">
+              <div class="cic-left">
+                <span class="row-icon-plain" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </span>
+                <div class="cic-text">
+                  <strong data-i18n="optPersonalProfile">Profil & Buku Alamat</strong>
+                  <span data-i18n="optPersonalProfileSub">Atur data diri, nomor HP, dan alamat penjemputan</span>
+                </div>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" class="muted-icon" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+
+            <button type="button" class="clean-item-card" data-go="learn">
+              <div class="cic-left">
+                <span class="row-icon-plain" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
+                </span>
+                <div class="cic-text">
+                  <strong data-i18n="optRecycleGuide">Panduan Pilah Sampah</strong>
+                  <span data-i18n="optRecycleGuideSub">Tips singkat menyiapkan botol, kaleng, dan karton</span>
+                </div>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" class="muted-icon" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+
+            <button type="button" class="clean-item-card" id="btnResetDemo">
+              <div class="cic-left">
+                <span class="row-icon-plain row-icon-wine" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                </span>
+                <div class="cic-text">
+                  <strong class="text-wine" data-i18n="btnResetDemo">Reset Simulasi Demo</strong>
+                  <span data-i18n="btnResetDemoSub">Kembalikan poin dan transaksi ke kondisi awal</span>
+                </div>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" class="muted-icon" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+
+            <button type="button" class="btn-danger-full" id="btnLogoutAppAction" data-i18n="btnLogout">
+              Keluar Akun
+            </button>
+          </div>
+
+          <p class="version-footnote">RILO Mobile · Bintaro Edition v2.3</p>
+        </section>
+
+        <!-- ==================== SUB-VIEW: COMMUNITY NEWS ==================== -->
+        <section class="view-panel" id="panel-community-news" aria-label="Portal berita">
+          <div class="subview-header-bar">
+            <button type="button" class="btn-back-touch" data-go="home" aria-label="Kembali ke beranda">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div class="subview-header-text">
+              <h2 class="subview-title" data-i18n="newsPortalTitle">Kabar & Aksi Hijau</h2>
+              <p class="subview-sub" data-i18n="newsPortalSub">Update komunitas daur ulang Bintaro dan kampus UPJ</p>
+            </div>
+          </div>
+
+          <div class="campaign-card-flat">
+            <div class="ccs-header">
+              <span class="campaign-tag" data-i18n="newsBannerTag">Sorotan</span>
+              <span class="ccs-date-pill">Oktober 2026</span>
+            </div>
+            <h3 data-i18n="newsBannerTitle">Gerakan Bank Sampah Digital Bintaro</h3>
+            <p data-i18n="newsBannerDesc">Kurangi sampah ke TPA lewat setoran terukur di Smart Drop Box dengan insentif poin langsung.</p>
+          </div>
+
+          <h3 class="section-heading section-head-spaced" data-i18n="newsAllArticles">Semua Artikel</h3>
+          <div class="activity-list-container" id="allNewsFeedListContainer"></div>
+        </section>
+
+        <!-- ==================== SUB-VIEW: ECO IMPACT ==================== -->
+        <section class="view-panel" id="panel-impact" aria-label="Dampak daur ulang">
+          <div class="subview-header-bar">
+            <button type="button" class="btn-back-touch" data-go="home" aria-label="Kembali ke beranda">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div class="subview-header-text">
+              <h2 class="subview-title" data-i18n="impactTitle">Kontribusi Hijaumu</h2>
+            </div>
+          </div>
+
+          <div class="kpi-pair-grid">
+            <div class="kpi-flat-card kpi-flat-card--wine">
+              <span class="kpi-label" data-i18n="impactMat">Sampah Terpilah</span>
+              <strong class="kpi-value kpi-value-wine tabular-num" id="impactWeightTotal">10,6 kg</strong>
+            </div>
+            <div class="kpi-flat-card">
+              <span class="kpi-label" data-i18n="impactFreq">Total Setoran</span>
+              <strong class="kpi-value tabular-num" id="impactDepositsFreq">5x</strong>
+            </div>
+          </div>
+
+          <div class="wine-card impact-co2-card">
+            <div class="wine-card-bg-clip" aria-hidden="true"></div>
+            <span class="wine-card-label" data-i18n="impactCo2">Emisi CO2 yang Dicegah</span>
+            <div class="wine-points-num tabular-num impact-co2-val" id="impactCo2Total">15,9 kg</div>
+            <p class="wine-card-desc impact-co2-sub" id="impactCo2SubText">Setara dengan daya serap karbon 1,0 pohon muda selama setahun penuh.</p>
+          </div>
+
+          <h3 class="section-heading section-head-spaced" data-i18n="impactCompTitle">Rincian Material Terpilah</h3>
+          <div class="activity-list-container" id="impactMaterialCompositionBars"></div>
+        </section>
+
+        <!-- ==================== SUB-VIEW: RECYCLING GUIDES ==================== -->
+        <section class="view-panel" id="panel-learn" aria-label="Panduan daur ulang">
+          <div class="subview-header-bar">
+            <button type="button" class="btn-back-touch" data-go="more" aria-label="Kembali ke lainnya">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div class="subview-header-text">
+              <h2 class="subview-title" data-i18n="learnTitle">Panduan Pilah Sampah</h2>
+            </div>
+          </div>
+          <div class="activity-list-container" id="guidesArticlesList"></div>
+        </section>
+
+        <!-- ==================== SUB-VIEW: PROFILE & ADDRESS BOOK ==================== -->
+        <section class="view-panel" id="panel-profile" aria-label="Pengaturan profil">
+          <div class="subview-header-bar">
+            <button type="button" class="btn-back-touch" data-go="more" aria-label="Kembali ke lainnya">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div class="subview-header-text">
+              <h2 class="subview-title" data-i18n="profileTitle">Profil & Alamat</h2>
+            </div>
+          </div>
+
+          <div class="profile-hero-card">
+            <div class="profile-avatar-large" aria-hidden="true">
+              <span id="profileAvatarBigText">K</span>
+            </div>
+            <h3 id="profileHeroNameDisplay">Kaila Zanita</h3>
+            <p class="profile-hero-email" id="profileHeroEmailDisplay">kaila.zanita@upj.ac.id</p>
+            <span class="user-tier-pill" id="profileHeroTierDisplay">
+              <svg class="tier-star-svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+              <span class="tier-label-text">Pahlawan Hijau</span>
             </span>
-            <span class="wine-card-tier" id="walletCardLevelPill">★ Pahlawan Hijau</span>
           </div>
-          <div class="wine-points-row">
-            <span class="wine-points-num" id="walletPointsBigVal">1.240</span>
-            <span class="wine-points-unit">pts</span>
-            <span class="wine-points-rupiah" id="walletConversionRupiah">≈ Rp 12.400</span>
-          </div>
-          <p class="wine-card-desc">Tukarkan poinmu dengan voucher kopi, belanja, atau donasi pohon.</p>
 
-          <!-- Tracking Target Tantangan Daur Ulang Bulanan Bintaro -->
-          <div class="wine-card-challenge-strip">
-            <div class="wcc-head">
-              <span class="wcc-title">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.45 1-1 1H7"/><path d="M14 14.66V17c0 .55.45 1 1 1h2"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-                Tantangan Daur Ulang Bulan Ini
+          <div class="surface-card profile-lang-row">
+            <div class="cic-left">
+              <span class="row-icon-plain" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
               </span>
-              <span class="wcc-status-badge">72% Selesai</span>
-            </div>
-            <div class="wcc-progress-labels">
-              <span>Target Pengumpulan</span>
-              <strong>720 / 1.000 botol</strong>
-            </div>
-            <div class="wcc-progress-bar">
-              <div class="wcc-progress-fill" style="width: 72%;"></div>
-            </div>
-          </div>
-
-          <!-- Tombol Aksi: Tukar Hadiah & Kupon Saya (Tanpa Tombol Setor) -->
-          <div class="wine-card-actions">
-            <button class="btn-wine-card-action" data-go="rewards">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
-              <span data-i18n="btnRedeemReward">Tukar Hadiah</span>
-            </button>
-            <button class="btn-wine-card-action btn-wine-card-secondary" data-go="my-vouchers">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
-              <span data-i18n="btnMyVouchers">Voucher Saya</span>
-              <span class="ehc-counter-badge home-voucher-counter" style="background:#fff;color:var(--rilo-wine);margin-left:4px;">1</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- PETA TITIK DROP BOX BINTARO (INTERAKTIF: KLIK LANGSUNG MEMBUKA PETA LENGKAP) -->
-        <div class="map-preview-card" data-go="map-full" title="Klik untuk membuka peta lengkap">
-          <div class="map-card-head">
-            <strong>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
-              <span data-i18n="mapCardTitle">Titik Drop Box Bintaro</span>
-            </strong>
-          </div>
-
-          <!-- Peta Leaflet Berpusat di Bintaro (Klik langsung ke full map) -->
-          <div class="map-canvas-container" id="homeDropMap">
-            <div class="map-interactive-overlay">
-              <span class="map-overlay-hint">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
-                Klik untuk lihat 10 titik drop box
-              </span>
-            </div>
-          </div>
-
-          <!-- Info Drop Box Terdekat Bintaro (Murni Informasi) -->
-          <div class="map-nearest-info-clean">
-            <div class="mn-clean-left">
-              <strong id="nearestDropBoxName">Smart Drop Box Bintaro Xchange</strong>
-              <span id="nearestDropBoxSub">Mall Lt. LG • 150m dari lokasimu</span>
-            </div>
-            <span class="bsc-status-pill" id="nearestDropBoxStatus">Siap Terima</span>
-          </div>
-        </div>
-
-        <!-- NEWS APP UI (FIGMA COMMUNITY NEWS APP SPEC: TOP CAROUSEL & CATEGORIES) -->
-        <div class="news-app-container">
-          <div class="news-app-header">
-            <h4>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--rilo-wine);"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
-              <span data-i18n="newsSectionTitle">Kabar & Berita Terkini</span>
-            </h4>
-            <button class="link-all" data-go="community-news" data-i18n="seeAll">Lihat Semua →</button>
-          </div>
-
-          <!-- News Category Chips -->
-          <div class="news-app-chips" id="homeNewsAppChips">
-            <button type="button" class="nac-chip active" data-news-cat="all" data-i18n="newsChipAll">Semua Berita</button>
-            <button type="button" class="nac-chip" data-news-cat="Kampus" data-i18n="newsChipCampus">Kampus</button>
-            <button type="button" class="nac-chip" data-news-cat="Edukasi" data-i18n="newsChipEdu">Edukasi</button>
-            <button type="button" class="nac-chip" data-news-cat="Komunitas" data-i18n="newsChipComm">Komunitas</button>
-            <button type="button" class="nac-chip" data-news-cat="Inovasi" data-i18n="newsChipInno">Inovasi</button>
-          </div>
-
-          <!-- Carousel Kartu Berita Bergaya Figma News App -->
-          <div class="news-cards-carousel" id="homeNewsCardsCarousel">
-            <!-- Render dinamis via app.js -->
-          </div>
-        </div>
-
-        <!-- DAMPAK DAUR ULANG (PINDAH KE HOMEPAGE DI BAWAH NEWS SESUAI INSTRUKSI) -->
-        <div class="section-head-row" style="margin-top:10px;margin-bottom:8px;">
-          <h4 style="font-size:14px;font-weight:850;color:var(--text-main);display:flex;align-items:center;gap:6px;">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--eco-emerald);"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
-            <span data-i18n="impactTitle">Dampak Daur Ulang</span>
-          </h4>
-          <button class="link-all" data-go="impact" data-i18n="seeAll">Lihat Detail →</button>
-        </div>
-
-        <!-- 2 Kolom Ringkas Dampak di Home -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
-          <div class="clean-item-card" style="flex-direction:column;align-items:flex-start;padding:12px 14px;" data-go="impact">
-            <span style="font-size:10px;color:var(--text-muted);font-weight:700;text-transform:uppercase;" data-i18n="impactMat">Total Material</span>
-            <strong style="font-size:20px;color:var(--rilo-wine);margin-top:2px;" id="homeImpactWeight">18,4 kg</strong>
-            <small style="font-size:10px;color:var(--text-sub);margin-top:2px;">Terselamatkan</small>
-          </div>
-          <div class="clean-item-card" style="flex-direction:column;align-items:flex-start;padding:12px 14px;" data-go="impact">
-            <span style="font-size:10px;color:var(--text-muted);font-weight:700;text-transform:uppercase;" data-i18n="impactCo2">CO2 Dicegah</span>
-            <strong style="font-size:20px;color:var(--eco-emerald);margin-top:2px;" id="homeImpactCo2">27,6 kg</strong>
-            <small style="font-size:10px;color:var(--text-sub);margin-top:2px;">Jejak Karbon</small>
-          </div>
-        </div>
-
-        <!-- AKTIVITAS TERAKHIR -->
-        <div class="section-head-row">
-          <h4 data-i18n="recentTitle">Aktivitas Terakhir</h4>
-          <button class="link-all" data-go="transactions" data-i18n="seeAll">Lihat Semua →</button>
-        </div>
-        <div class="activity-list-container" id="homeRecentActivityContainer">
-          <!-- Render via app.js -->
-        </div>
-
-      </section>
-
-      <!-- ==================== 2. FLOW SCAN QR (FIGMA SCAN QR CODE COMMUNITY SPEC) ==================== -->
-      <section class="view-panel" id="panel-scan-qr">
-        
-        <div class="qr-container-box">
-          <!-- Top Bar Scan QR: Tombol Back, Flashlight Toggle, Info Title -->
-          <div class="qr-figma-top-bar">
-            <button type="button" class="btn-qr-circle-action" data-go="home" title="Kembali ke Beranda">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
-            </button>
-            <div class="qr-top-title-wrap">
-              <h3 data-i18n="scanTitle">Scan QR Drop Box</h3>
-              <span data-i18n="scanSub">Arahkan kamera ke kode QR pada pintu Smart Drop Box</span>
-            </div>
-            <button type="button" class="btn-qr-circle-action" id="btnToggleScannerFlash" onclick="toggleScannerFlashlight()" title="Flashlight">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            </button>
-          </div>
-
-          <!-- VIEWFINDER KAMERA ELEGAN FIGMA -->
-          <div class="qr-figma-viewport" id="qrFigmaViewport">
-            <!-- Frame Penanda Sudut Presisi -->
-            <div class="qr-scan-target-box">
-              <div class="target-bracket tb-tl"></div>
-              <div class="target-bracket tb-tr"></div>
-              <div class="target-bracket tb-bl"></div>
-              <div class="target-bracket tb-br"></div>
-              
-              <!-- Laser Scanner Beam Glow -->
-              <div class="qr-laser-glow-beam"></div>
-
-              <!-- Animasi Ikon QR Code Tengah Transparan -->
-              <div class="qr-watermark-center">
-                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.25"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
-              </div>
-            </div>
-
-            <!-- Petunjuk Visual Mengambang -->
-            <div class="qr-instruction-pill">
-              <span class="pulse-recording-dot"></span>
-              <span data-i18n="scanSearching">Mencari kode QR Drop Box di sekitar...</span>
-            </div>
-          </div>
-
-          <!-- KARTU DETEKSI TITIK DROP BOX BINTARO (RUNTAHPEDIA SPEC) -->
-          <div class="detected-hub-panel" id="qrDetectedHubCard">
-            <!-- Render via app.js -->
-          </div>
-        </div>
-
-      </section>
-
-      <!-- ==================== 3. FLOW INPUT SETOR SAMPAH (SETELAH SCAN) ==================== -->
-      <section class="view-panel" id="panel-deposit-input">
-        
-        <!-- STATUS DROP BOX TERHUBUNG (DESAIN PREMIUM WITH STATION PICKER) -->
-        <div class="connected-hub-badge" onclick="openStationPickerModal()">
-          <div class="chb-left-icon">
-            <span class="chb-dot-indicator"></span>
-            <div class="chb-text">
-              <strong id="activeHubTitle">Smart Drop Box Bintaro Xchange</strong>
-              <span id="activeHubSubtitle">Mall Lt. LG • Kapasitas Tersedia</span>
-            </div>
-          </div>
-          <button type="button" class="btn-change-station" onclick="event.stopPropagation(); openStationPickerModal();">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
-            <span>Ganti Titik</span>
-          </button>
-        </div>
-
-        <!-- SEGMENTED TABS: PER PIECE VS PER KG -->
-        <div class="segmented-pills-wrap">
-          <button type="button" class="seg-pill-btn active" id="pillModePiece" data-i18n="tabPiece">Satuan per Ukuran (Per Piece)</button>
-          <button type="button" class="seg-pill-btn" id="pillModeKg" data-i18n="tabKg">Timbangan Kiloan (Per Kg)</button>
-        </div>
-
-        <!-- QUICK MATERIAL FILTER CHIPS FOR PER PIECE MODE -->
-        <div class="deposit-category-tabs-scroll" id="depositPieceCategoryChips">
-          <button type="button" class="dep-cat-pill active" onclick="filterDepositCategory('all', this)">Semua Kemasan</button>
-          <button type="button" class="dep-cat-pill" onclick="filterDepositCategory('Botol Plastik PET', this)">Botol PET</button>
-          <button type="button" class="dep-cat-pill" onclick="filterDepositCategory('Kaleng Minuman', this)">Kaleng Minuman</button>
-          <button type="button" class="dep-cat-pill" onclick="filterDepositCategory('Tutup Botol', this)">Tutup Botol</button>
-          <button type="button" class="dep-cat-pill" onclick="filterDepositCategory('Botol Kaca', this)">Botol Kaca</button>
-          <button type="button" class="dep-cat-pill" onclick="filterDepositCategory('Kemasan Karton Minuman', this)">Karton Tetra Pak</button>
-        </div>
-
-        <!-- PANEL PER PIECE (BOTOL ML, KALENG ML, TUTUP PCS, KACA ML, KARTON ML) -->
-        <div id="panelPieceItems">
-          <!-- Render via app.js -->
-        </div>
-
-        <!-- PANEL PER KG (KILOAN) -->
-        <div id="panelKgItems" style="display:none;">
-          <!-- Render via app.js -->
-        </div>
-
-        <!-- BOTTOM CHECKOUT SUMMARY BAR -->
-        <div class="bottom-deposit-checkout">
-          <div class="bdc-labels">
-            <span id="checkoutTotalSummaryDisplay">0 item terpilih</span>
-            <strong id="checkoutTotalPointsDisplay">+0 pts</strong>
-          </div>
-          <button type="button" class="btn-confirm-deposit-cta" id="btnConfirmDepositAction" disabled data-i18n="btnConfirmDeposit">
-            Konfirmasi & Setor
-          </button>
-        </div>
-
-      </section>
-
-      <!-- ==================== 4. RIWAYAT TRANSAKSI (RUNTAHPEDIA HISTORY SPEC) ==================== -->
-      <section class="view-panel" id="panel-transactions">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
-          <div>
-            <h3 style="font-size:18px;font-weight:850;color:var(--text-main);" data-i18n="historyTitle">Riwayat Setoran</h3>
-            <p style="font-size:11px;color:var(--text-sub);margin-top:2px;" data-i18n="historySub">
-              Catatan sampah yang telah kamu setorkan ke RILO.
-            </p>
-          </div>
-          <span class="tx-total-badge" id="txHistoryCountBadge">4 Setoran</span>
-        </div>
-
-        <!-- Filter Status Transaksi (Semua, Selesai, Proses) -->
-        <div class="tx-filter-chips-bar">
-          <button type="button" class="tx-chip-btn active" data-tx-filter="all" onclick="filterTransactionsStatus('all', this)">Semua</button>
-          <button type="button" class="tx-chip-btn" data-tx-filter="Selesai" onclick="filterTransactionsStatus('Selesai', this)">Selesai</button>
-          <button type="button" class="tx-chip-btn" data-tx-filter="Proses" onclick="filterTransactionsStatus('Proses', this)">Dalam Proses</button>
-        </div>
-
-        <!-- Ringkasan Statistik Riwayat -->
-        <div class="tx-summary-strip">
-          <div class="tss-item">
-            <span>Total Poin Didapat</span>
-            <strong id="txTotalEarnedPointsDisplay">+1.025 pts</strong>
-          </div>
-          <div class="tss-divider"></div>
-          <div class="tss-item">
-            <span>Sampah Terpilah</span>
-            <strong id="txTotalWeightSumDisplay">5.1 kg</strong>
-          </div>
-        </div>
-
-        <div class="activity-list-container" id="transactionsFullListContainer">
-          <!-- Render via app.js -->
-        </div>
-      </section>
-
-      <!-- ==================== 5. BALANCE POINTS (WPAY E-WALLET & EXCHANGE REVOLUTION) ==================== -->
-      <section class="view-panel" id="panel-rewards">
-        
-        <!-- HEADER SALDO UTAMA WPAY E-WALLET CARD -->
-        <div class="balance-points-hero-card">
-          <div class="bphc-top">
-            <span class="bphc-tag" data-i18n="balancePointsTitle">BALANCE POINTS</span>
-            <span class="bphc-level" id="rewardsLevelPill">★ Pahlawan Hijau</span>
-          </div>
-          <div class="bphc-val-row">
-            <span class="bphc-points-val" id="rewardsPointsBalanceDisplay">1.240</span>
-            <span class="bphc-points-unit">pts</span>
-          </div>
-          <div class="bphc-rupiah-est" id="rewardsRupiahEst">≈ Rp 12.400</div>
-          <p class="bphc-desc" data-i18n="balancePointsSub">Tukar poin sampahmu ke Saldo e-Wallet, Transfer Bank, atau Voucher Belanja.</p>
-
-          <!-- 3 Aksi Utama: Tukar e-Wallet, Transfer Bank, dan Voucher Saya -->
-          <div class="bphc-action-buttons">
-            <button type="button" class="btn-bphc-action btn-bphc-payout" onclick="openEwalletSelectionModal()">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
-              <span data-i18n="btnCashoutAction">Tarik Saldo</span>
-            </button>
-            <button type="button" class="btn-bphc-action btn-bphc-bank" onclick="openBankTransferFlowModal()">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="9" x2="9" y1="22" y2="12"/><line x1="15" x2="15" y1="12" y2="22"/><line x1="3" x2="21" y1="9" y2="9"/></svg>
-              <span>Transfer Bank</span>
-            </button>
-            <button type="button" class="btn-bphc-action btn-bphc-voucher" data-go="my-vouchers">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
-              <span class="ehc-counter-badge" id="myVouchersCounterBadge">1</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- SECTION VOUCHER PAGE & FILTER BELANJA / MITRA -->
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;margin-bottom:10px;">
-          <div class="services-section-title" style="margin:0;" data-i18n="voucherSectionTitle">Katalog Voucher Belanja</div>
-          <button class="link-all" data-go="my-vouchers" data-i18n="btnMyVouchers">Voucher Saya →</button>
-        </div>
-
-        <!-- CATEGORY FILTER CHIPS KHUSUS VOUCHER (BEBAS DARI E-WALLET) -->
-        <div class="exchange-category-scroll" id="exchangeFilterBar">
-          <button type="button" class="chip-filter-btn active" data-filter="all">All</button>
-          <button type="button" class="chip-filter-btn" data-filter="Kuliner">Food</button>
-          <button type="button" class="chip-filter-btn" data-filter="Belanja">Shopping</button>
-          <button type="button" class="chip-filter-btn" data-filter="Merchandise">Merch</button>
-          <button type="button" class="chip-filter-btn" data-filter="Donasi">Donate</button>
-        </div>
-
-        <div class="exchange-cards-grid" id="rewardsCardsContainer">
-          <!-- Render dinamis via app.js -->
-        </div>
-
-      </section>
-
-      <!-- ==================== 6. VOUCHER SAYA (TERSIMPAN) ==================== -->
-      <section class="view-panel" id="panel-my-vouchers">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-          <button class="btn-back-circle" data-go="rewards">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
-          </button>
-          <h3 style="font-size:16px;font-weight:800;" data-i18n="myVouchersTitle">Voucher Saya</h3>
-        </div>
-        <p style="font-size:12px;color:var(--text-sub);margin-bottom:14px;" data-i18n="myVouchersSub">
-          Tunjukkan kode voucher berikut kepada kasir mitra untuk menggunakan potongan harga.
-        </p>
-
-        <div id="myVouchersListContainer">
-          <!-- Render via app.js -->
-        </div>
-      </section>
-
-      <!-- ==================== 7. PETA LENGKAP DROP POINT BINTARO ==================== -->
-      <section class="view-panel" id="panel-map-full">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-          <button class="btn-back-circle" data-go="home">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
-          </button>
-          <div>
-            <h3 style="font-size:16px;font-weight:800;" data-i18n="fullMapTitle">Peta Smart Drop Box</h3>
-            <span style="font-size:11px;color:var(--text-sub);" data-i18n="fullMapSub">Lokasi tempat sampah & hub RILO di kawasan Bintaro</span>
-          </div>
-        </div>
-
-        <!-- Search & Filter Bintaro Stations -->
-        <div class="map-search-bar-wrap">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--text-muted);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="inputSearchDropMap" class="map-search-input" placeholder="Cari titik drop box di Bintaro..." oninput="filterMapLocationsList(this.value)" />
-        </div>
-
-        <!-- Full Map Container Bintaro -->
-        <div class="full-map-card-canvas" id="fullDropMapContainer"></div>
-
-        <div class="section-head-row" style="margin-top:14px;margin-bottom:8px;">
-          <h4 style="font-size:13px;font-weight:800;">Daftar Titik Drop Box Bintaro</h4>
-          <span style="font-size:11px;color:var(--text-muted);" id="fullMapCountText">4 Titik Siap Terima</span>
-        </div>
-        <div class="activity-list-container" id="fullMapListLocations">
-          <!-- Render via app.js -->
-        </div>
-      </section>
-
-      <!-- ==================== 8. LAINNYA / MENU HUB (FIGMA NODE 42:11 SPEC) ==================== -->
-      <section class="view-panel" id="panel-more">
-        
-        <!-- Kartu Header Profil Selaras dengan Homepage -->
-        <div class="clean-item-card" style="margin-bottom:16px;cursor:pointer;" data-go="profile">
-          <div class="cic-left">
-            <div class="profile-avatar-squircle" style="width:44px;height:44px;font-size:17px;">
-              <span id="moreAvatarText">K</span>
-            </div>
-            <div class="cic-text">
-              <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
-                <strong style="font-size:14px;" id="profileDisplayNameText">Kaila Zanita</strong>
-                <span class="user-tier-badge-glow" id="moreTierBadge">★ Pahlawan Hijau</span>
-              </div>
-              <span id="profileDisplayEmailText">kaila.zanita@example.com</span>
-            </div>
-          </div>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--text-muted);"><path d="m9 18 6-6-6-6"/></svg>
-        </div>
-
-        <!-- Daftar Menu Pengaturan Bersih (Tanpa Duplikasi Peta & Voucher yang Sudah Ada) -->
-        <div class="services-section-title" data-i18n="accountSectionTitle">Pengaturan Akun & Aplikasi</div>
-        <div class="activity-list-container">
-          <div class="clean-item-card" data-go="profile">
-            <div class="cic-left">
-              <div class="cic-icon-wrap">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              </div>
               <div class="cic-text">
-                <strong data-i18n="optPersonalProfile">Edit Profil & Alamat</strong>
-                <span data-i18n="optPersonalProfileSub">Nama, email, dan alamat penjemputan</span>
+                <strong data-i18n="labelLanguage">Bahasa Aplikasi</strong>
+                <span>Indonesia / English</span>
               </div>
             </div>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
-          </div>
-
-          <div class="clean-item-card" data-go="learn">
-            <div class="cic-left">
-              <div class="cic-icon-wrap">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
-              </div>
-              <div class="cic-text">
-                <strong data-i18n="optRecycleGuide">Panduan Pilah Sampah</strong>
-                <span data-i18n="optRecycleGuideSub">Tips memilah botol, kaleng, dan karton</span>
-              </div>
+            <div class="lang-switcher-pill" role="group" aria-label="Pilihan bahasa">
+              <button type="button" class="lang-btn active" id="profBtnLangId" data-lang="id">ID</button>
+              <button type="button" class="lang-btn" id="profBtnLangEn" data-lang="en">EN</button>
             </div>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
           </div>
 
-          <div class="clean-item-card" data-go="profile">
-            <div class="cic-left">
-              <div class="cic-icon-wrap">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-              </div>
-              <div class="cic-text">
-                <strong data-i18n="optLanguageSettings">Pengaturan Bahasa</strong>
-                <span data-i18n="optLanguageSettingsSub">Pilih Bahasa Indonesia atau English</span>
-              </div>
+          <div class="section-head-row section-head-spaced">
+            <h3 class="section-heading" data-i18n="labelAddressBook">Alamat Penjemputan</h3>
+            <span class="meta-count-text tabular-num" id="addressCountText">2 alamat</span>
+          </div>
+
+          <div id="addressBookListContainer"></div>
+
+          <button type="button" class="btn-add-new-address" id="btnAddNewAddress">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span data-i18n="btnAddAddress">Tambah Alamat Baru</span>
+          </button>
+
+          <h3 class="section-heading section-head-spaced" data-i18n="accountInfoTitle">Data Diri</h3>
+          <form id="formUpdateProfileData" class="surface-card form-card-pad">
+            <div class="form-group">
+              <label class="form-label" for="profileInputName" data-i18n="labelFullName">Nama Lengkap</label>
+              <input type="text" id="profileInputName" class="field-input" required />
             </div>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
-          </div>
-
-          <div class="clean-item-card" id="btnResetDemo" style="border-color:#f6d2dc;">
-            <div class="cic-left">
-              <div class="cic-icon-wrap" style="background:#feecee;color:var(--rilo-wine);">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-              </div>
-              <div class="cic-text">
-                <strong style="color:var(--rilo-wine);" data-i18n="btnResetDemo">Reset Data Demo</strong>
-                <span data-i18n="btnResetDemoSub">Kembalikan data ke awal simulasi</span>
-              </div>
+            <div class="form-group">
+              <label class="form-label" for="profileInputEmail" data-i18n="labelEmail">Email</label>
+              <input type="email" id="profileInputEmail" class="field-input" required />
             </div>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
-          </div>
+            <div class="form-group">
+              <label class="form-label" for="profileInputPhone" data-i18n="labelPhone">Nomor HP</label>
+              <input type="tel" id="profileInputPhone" class="field-input" value="0812-3456-7890" />
+            </div>
+            <button type="submit" class="btn-primary-full" data-i18n="btnSaveProfile">Simpan Perubahan</button>
+          </form>
 
-          <!-- Tombol Logout Akun -->
-          <button class="btn-solid-wine" id="btnLogoutAppAction" style="background:var(--surface-subtle);color:#e11d48;border:1px solid #fecdd3;box-shadow:none;margin-top:6px;" data-i18n="btnLogout">
+          <button type="button" class="btn-danger-full profile-logout-btn" id="btnProfileLogout" data-i18n="btnLogout">
             Keluar Akun
           </button>
-        </div>
+        </section>
 
-        <div style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:20px;">
-          RILO Mobile Prototype • Bintaro Edition v2.1
-        </div>
+      </main>
 
-      </section>
-
-      <!-- ==================== SUB-VIEW: KOMUNITAS & BERITA SAMPAH (RUNTAHPEDIA NEWS FEED) ==================== -->
-      <section class="view-panel" id="panel-community-news">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-          <button class="btn-back-circle" data-go="home">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
-          </button>
-          <div>
-            <h3 style="font-size:16px;font-weight:850;" data-i18n="newsPortalTitle">Kabar & Portal Berita</h3>
-            <span style="font-size:11px;color:var(--text-sub);" data-i18n="newsPortalSub">Daur ulang, kampus UPJ & aksi lingkungan Bintaro</span>
-          </div>
-        </div>
-
-        <!-- Banner Feed Berita -->
-        <div class="campaign-card-symm" style="margin-bottom:14px;">
-          <div class="ccs-header">
-            <span class="campaign-tag">EDISI KHUSUS</span>
-            <span class="ccs-date-pill">Oktober 2026</span>
-          </div>
-          <h4>Pemberdayaan Bank Sampah Digital Bintaro</h4>
-          <p>Membantu mengurangi volume sampah residu ke TPA melalui reward poin dan smart drop box.</p>
-        </div>
-
-        <div class="services-section-title" data-i18n="newsAllArticles">Semua Artikel & Kabar Terbaru</div>
-        <div class="activity-list-container" id="allNewsFeedListContainer">
-          <!-- Render via app.js -->
-        </div>
-      </section>
-
-      <!-- ==================== SUB-VIEW: DAMPAK SAYA (SUSTAINABILITY & ECO IMPACT) ==================== -->
-      <section class="view-panel" id="panel-impact">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-          <button class="btn-back-circle" data-go="home">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
-          </button>
-          <h3 style="font-size:16px;font-weight:800;" data-i18n="impactTitle">Dampak Daur Ulang</h3>
-        </div>
-
-        <!-- 2 Kolom Metrik Ringkas -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
-          <div class="clean-item-card" style="flex-direction:column;align-items:flex-start;">
-            <span style="font-size:11px;color:var(--text-sub);" data-i18n="impactMat">Total Material</span>
-            <strong style="font-size:22px;color:var(--rilo-wine);margin-top:4px;" id="impactWeightTotal">18,4 kg</strong>
-          </div>
-          <div class="clean-item-card" style="flex-direction:column;align-items:flex-start;">
-            <span style="font-size:11px;color:var(--text-sub);" data-i18n="impactFreq">Frekuensi Setoran</span>
-            <strong style="font-size:22px;color:var(--text-main);margin-top:4px;" id="impactDepositsFreq">42x</strong>
-          </div>
-        </div>
-
-        <!-- Hero Card Karbon Emisi -->
-        <div class="balance-points-hero-card" style="padding:16px;margin-bottom:16px;">
-          <span style="font-size:11px;font-weight:800;letter-spacing:0.8px;color:#fce8f0;text-transform:uppercase;" data-i18n="impactCo2">Estimasi Emisi CO2 Dicegah</span>
-          <div style="font-size:26px;font-weight:850;color:#fff;margin:4px 0;" id="impactCo2Total">27,6 kg</div>
-          <p style="font-size:11px;color:#fce8f0;line-height:1.45;margin:0;" data-i18n="impactCo2Sub">
-            Setara dengan menanam 1,8 pohon muda yang menyerap karbon dioksida selama satu tahun penuh.
-          </p>
-        </div>
-
-        <!-- Rincian Kontribusi Material Daur Ulang -->
-        <div class="services-section-title">Komposisi Sampah yang Disetor</div>
-        <div class="activity-list-container" id="impactMaterialCompositionBars">
-          <!-- Render via app.js -->
-        </div>
-      </section>
-
-      <!-- ==================== SUB-VIEW: PANDUAN EDUKASI ==================== -->
-      <section class="view-panel" id="panel-learn">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-          <button class="btn-back-circle" data-go="more">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
-          </button>
-          <h3 style="font-size:16px;font-weight:800;">Panduan Daur Ulang</h3>
-        </div>
-        <div class="activity-list-container" id="guidesArticlesList">
-          <!-- Render via app.js -->
-        </div>
-      </section>
-
-      <!-- ==================== SUB-VIEW: PROFIL & PENGATURAN (RUNTAHPEDIA PROFILE SPEC) ==================== -->
-      <section class="view-panel" id="panel-profile">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-          <button class="btn-back-circle" data-go="more">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
-          </button>
-          <h3 style="font-size:16px;font-weight:800;" data-i18n="profileTitle">Pengaturan Profil</h3>
-        </div>
-
-        <!-- Profil Card Header Besar -->
-        <div class="profile-hero-card">
-          <div class="profile-avatar-squircle" style="width:58px;height:58px;font-size:22px;margin:0 auto 10px;">
-            <span id="profileAvatarBigText">K</span>
-          </div>
-          <h4 id="profileHeroNameDisplay" style="font-size:16px;font-weight:850;margin:0 0 4px;">Kaila Zanita</h4>
-          <span style="font-size:11px;color:var(--text-sub);" id="profileHeroEmailDisplay">kaila.zanita@example.com</span>
-          <div style="margin-top:8px;">
-            <span class="user-tier-badge-glow" id="profileHeroTierDisplay">★ Pahlawan Hijau</span>
-          </div>
-        </div>
-
-        <!-- Opsi Pemilihan Bahasa di Halaman Profil -->
-        <div class="clean-item-card" style="margin-bottom:14px;cursor:default;">
-          <div class="cic-left">
-            <div class="cic-icon-wrap" style="color:var(--rilo-wine);">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-            </div>
-            <div class="cic-text">
-              <strong data-i18n="labelLanguage">Pilihan Bahasa (Language)</strong>
-              <span>Bahasa Indonesia / English</span>
-            </div>
-          </div>
-          <div class="lang-switcher-pill" style="flex-shrink:0;">
-            <button type="button" class="lang-btn active" id="profBtnLangId" onclick="setLanguage('id')">ID</button>
-            <button type="button" class="lang-btn" id="profBtnLangEn" onclick="setLanguage('en')">EN</button>
-          </div>
-        </div>
-
-        <!-- BUKU ALAMAT PENJEMPUTAN (ALA E-COMMERCE: BISA TAMBAH, PILIH & EDIT ALAMAT) -->
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;margin-bottom:8px;">
-          <div class="services-section-title" style="margin:0;">Buku Alamat Penjemputan</div>
-          <span style="font-size:11px;color:var(--text-muted);" id="addressCountText">2 Alamat</span>
-        </div>
-
-        <div id="addressBookListContainer">
-          <!-- Render dinamis kartu alamat via app.js -->
-        </div>
-
-        <button type="button" class="btn-add-new-address" onclick="openAddNewAddressModal()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          <span>Tambah Alamat Baru</span>
+      <!-- BOTTOM NAVIGATION DOCK -->
+      <nav class="bottom-navbar-dock" aria-label="Navigasi utama">
+        <button type="button" class="bnd-item active" data-nav="home" aria-current="page">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span data-i18n="navHome">Beranda</span>
         </button>
 
-        <!-- Form Edit Data Diri Dasar (Nama & Email) -->
-        <div class="services-section-title">Informasi Akun</div>
-        <form id="formUpdateProfileData" style="background:#fff;border-radius:14px;border:1px solid var(--border-line);padding:16px;margin-bottom:14px;">
-          <div style="margin-bottom:12px;">
-            <label style="font-size:11px;font-weight:700;display:block;margin-bottom:4px;" data-i18n="labelFullName">Nama Lengkap</label>
-            <input type="text" id="profileInputName" class="input-kg-val" style="width:100%;" required />
-          </div>
-          <div style="margin-bottom:12px;">
-            <label style="font-size:11px;font-weight:700;display:block;margin-bottom:4px;" data-i18n="labelEmail">Email</label>
-            <input type="email" id="profileInputEmail" class="input-kg-val" style="width:100%;" required />
-          </div>
-          <div style="margin-bottom:14px;">
-            <label style="font-size:11px;font-weight:700;display:block;margin-bottom:4px;">Nomor Telepon</label>
-            <input type="tel" id="profileInputPhone" class="input-kg-val" style="width:100%;" value="0812-3456-7890" />
-          </div>
-          <button type="submit" class="btn-solid-wine" data-i18n="btnSaveProfile">Simpan Akun</button>
-        </form>
-
-        <!-- Tombol Logout di Dalam Halaman Profil -->
-        <button type="button" class="btn-solid-wine" style="background:var(--surface-subtle);color:#e11d48;border:1px solid #fecdd3;box-shadow:none;" onclick="document.getElementById('btnLogoutAppAction').click();" data-i18n="btnLogout">
-          Keluar Akun
+        <button type="button" class="bnd-item" data-nav="transactions">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span data-i18n="navHistory">Riwayat</span>
         </button>
-      </section>
 
-    </main>
+        <button type="button" class="bnd-fab-wrap" data-nav="deposit" aria-label="Scan QR dan setor sampah">
+          <span class="bnd-fab-button" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/></svg>
+          </span>
+          <span class="bnd-fab-label" data-i18n="navDeposit">Setor</span>
+        </button>
 
-    <!-- ==================== RUNTAHPEDIA STYLE BOTTOM NAVBAR (DOCK) ==================== -->
-    <nav class="bottom-navbar-dock">
-      <button class="bnd-item active" data-nav="home">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        <span data-i18n="navHome">Beranda</span>
-      </button>
+        <button type="button" class="bnd-item" data-nav="rewards">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
+          <span data-i18n="navReward">Hadiah</span>
+        </button>
 
-      <button class="bnd-item" data-nav="transactions">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        <span data-i18n="navHistory">Riwayat</span>
-      </button>
+        <button type="button" class="bnd-item" data-nav="more">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          <span data-i18n="navMore">Lainnya</span>
+        </button>
+      </nav>
 
-      <!-- FAB SCAN & SETOR TENGAH -->
-      <div class="bnd-fab-wrap" data-nav="deposit">
-        <div class="bnd-fab-button">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/></svg>
-        </div>
-        <span data-i18n="navDeposit">Setor</span>
-      </div>
+    </div>
 
-      <button class="bnd-item" data-nav="rewards">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
-        <span data-i18n="navReward">Hadiah</span>
-      </button>
-
-      <button class="bnd-item" data-nav="more">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
-        <span data-i18n="navMore">Lainnya</span>
-      </button>
-    </nav>
-
-    <!-- TOAST FLOATING NOTICE -->
-    <div class="toast-floating-bar" id="mobileToastBar">
-      <span id="toastBarIcon">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-      </span>
-      <span id="toastBarMsg">Setoran berhasil dicatat!</span>
+    <!-- TOAST NOTICE -->
+    <div class="toast-floating-bar" id="mobileToastBar" role="status" aria-live="polite" aria-atomic="true">
+      <span id="toastBarIcon" aria-hidden="true"></span>
+      <span id="toastBarMsg"></span>
     </div>
 
     <!-- MODAL BOTTOM SHEET -->
-    <div class="modal-overlay" id="modalOverlay"></div>
-    <div class="modal-sheet-box" id="modalSheetBox">
-      <div class="sheet-drag-line"></div>
-      <div id="modalSheetDynamicBox">
-        <!-- Render dinamis via app.js -->
-      </div>
+    <div class="modal-overlay" id="modalOverlay" hidden></div>
+    <div class="modal-sheet-box" id="modalSheetBox" role="dialog" aria-modal="true" aria-labelledby="modalSheetTitle" hidden>
+      <div class="sheet-drag-line" aria-hidden="true"></div>
+      <div id="modalSheetDynamicBox"></div>
     </div>
 
   </div>
 
-  <!-- LEAFLET MAP JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <!-- CLEAN SVG ICONS -->
-  <script src="js/icons.js?v=3.4"></script>
-  <!-- DATA LAYER & I18N -->
-  <script src="js/data.js?v=3.4"></script>
-  <!-- APP ENGINE -->
-  <script src="js/app.js?v=3.4"></script>
-  <!-- APP STYLESHEET CACHE BUSTER -->
-  <link rel="stylesheet" href="css/style.css?v=3.4" />
+  <script src="js/vendor/jsQR.js?v=4.3"></script>
+  <script src="js/icons.js?v=4.3"></script>
+  <script src="js/data.js?v=4.3"></script>
+  <script src="js/app.js?v=4.3"></script>
 </body>
 </html>
